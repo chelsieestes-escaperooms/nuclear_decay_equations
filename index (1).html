@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Containment Vault 238: Nuclear Decay Escape Room</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --on-positive: #071b13;
+      --positive-container: #102a22;
+      --error-container: #2c1317;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Type scale (Focused Tool + EB Garamond readability step) */
+      --display-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.65vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .title em {
+      font-weight: 400;
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+
+    .hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-sm) 0 0 0;
+      line-height: 1.55;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+    }
+
+    /* Telemetry / Override Bar */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .code-vault-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .code-digit-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 3.5rem;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .code-digit-box.unlocked {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .code-digit-label {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+
+    .code-digit-value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .code-digit-box.unlocked .code-digit-value {
+      color: var(--primary);
+    }
+
+    .status-readout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .status-pill-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .badge.brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+
+    .badge.positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 40%, transparent);
+    }
+
+    .badge.error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .btn-positive {
+      background: var(--positive);
+      color: var(--on-positive);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+
+    .btn-positive:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--positive) 85%, var(--on-surface));
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Reference Drawer */
+    .reference-drawer {
+      display: none;
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .reference-drawer.open {
+      display: block;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .element-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .element-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: var(--font-label);
+    }
+
+    .element-tile-z {
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    .element-tile-sym {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .element-tile-name {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Lock Selector Strip */
+    .lock-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .lock-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .lock-tab:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .lock-tab.active {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: var(--panel-highlight);
+    }
+
+    .lock-tab.cleared {
+      border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+    }
+
+    .lock-tab-head {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .lock-tab.active .lock-tab-head {
+      color: var(--primary);
+    }
+
+    .lock-tab.cleared .lock-tab-head {
+      color: var(--positive);
+    }
+
+    .lock-tab-title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Chamber Workspace */
+    .chamber-panel {
+      display: none;
+    }
+
+    .chamber-panel.active {
+      display: block;
+    }
+
+    .chamber-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .section-subtitle {
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 65ch;
+    }
+
+    .two-col-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    select.lab-select,
+    input.lab-input {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+    }
+
+    select.lab-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    input.lab-input.mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    /* Lock 1: Interactive Fill-in-the-Blank + Nucleus Inspector */
+    .log-prose {
+      line-height: 2.15;
+      color: var(--on-surface);
+      font-size: 1.03rem;
+      margin: 0;
+    }
+
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-width: 112px;
+      min-height: 34px;
+      padding: 2px var(--space-sm);
+      margin: 0 2px;
+      background: var(--background);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--tertiary);
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .blank-slot.focused-slot {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .blank-slot.filled {
+      border-style: solid;
+      border-color: var(--tertiary);
+      color: var(--on-surface);
+    }
+
+    .blank-slot.correct {
+      border-color: var(--positive);
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+
+    .blank-slot.incorrect {
+      border-color: var(--error);
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .word-chip {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .word-chip:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .word-chip.used {
+      opacity: 0.45;
+    }
+
+    .nucleus-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .stat-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .stat-tile-val {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Lock 2: Shielding Lab */
+    .beam-controls {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-md);
+    }
+
+    .beam-btn.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .ranking-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .rank-gt {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      color: var(--primary);
+      padding-bottom: var(--space-sm);
+      text-align: center;
+    }
+
+    .signature-list {
+      display: grid;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .signature-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 0.55fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Lock 3: Protocol True/False + Half-Life Curve */
+    .protocol-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .protocol-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .protocol-controls {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .tf-group {
+      display: inline-flex;
+      gap: var(--space-xs);
+    }
+
+    .tf-btn {
+      min-width: 78px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      cursor: pointer;
+      color: var(--on-surface-variant);
+    }
+
+    .tf-btn.selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Lock 4: Nuclear Equation Balancer */
+    .equation-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .equation-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .equation-card.solved {
+      border-color: color-mix(in srgb, var(--positive) 50%, transparent);
+    }
+
+    .equation-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+    }
+
+    .nuclide {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .nuclide-nums {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      line-height: 1.15;
+      color: var(--tertiary);
+    }
+
+    .nuclide-sym {
+      font-family: var(--font-headline);
+      font-size: 1.55rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      padding-right: 2px;
+    }
+
+    .eq-op {
+      font-family: var(--font-label);
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .nuclide-builder {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .nuclide-inputs-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mini-label {
+      font-family: var(--font-label);
+      font-size: 0.625rem;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+
+    .mini-num-input {
+      width: 68px;
+      min-height: 34px;
+      padding: 2px 6px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .mini-sym-input {
+      width: 64px;
+      min-height: 44px;
+      padding: 4px 6px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      text-align: center;
+      color: var(--primary);
+    }
+
+    .eq-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+    }
+
+    .quick-particles {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      display: none;
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      font-size: 0.9375rem;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.success {
+      background: var(--positive-container);
+      border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+      color: var(--on-surface);
+    }
+
+    .feedback-box.error {
+      background: var(--error-container);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+      color: var(--on-surface);
+    }
+
+    .feedback-box.hint {
+      background: var(--primary-container);
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+      color: var(--on-primary-container);
+    }
+
+    .action-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    /* Tables */
+    .lab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .lab-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: var(--hairline-strong);
+    }
+
+    .lab-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chamber 5: Final Escape Override */
+    .override-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .victory-banner {
+      display: none;
+      margin-top: var(--space-lg);
+      background: var(--positive-container);
+      border: 1px solid color-mix(in srgb, var(--positive) 55%, transparent);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .victory-banner.show {
+      display: block;
+    }
+
+    /* Slider */
+    input[type="range"].lab-range {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .telemetry-bar {
+        grid-template-columns: 1fr;
+      }
+      .toolbar-actions {
+        justify-content: flex-start;
+      }
+      .lock-nav-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .two-col-split,
+      .ref-grid,
+      .override-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .lock-nav-grid {
+        grid-template-columns: 1fr;
+      }
+      .ranking-row {
+        grid-template-columns: 1fr;
+      }
+      .rank-gt {
+        display: none;
+      }
+      .signature-card,
+      .protocol-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="coord-label">LABORATORY SECTOR 04 · CONTAINMENT VAULT 238</div>
+      <h1 class="title">Containment Vault 238: Nuclear <em>Decay</em> Escape Room</h1>
+      <div class="deck-brass">HIGH SCHOOL PHYSICAL SCIENCE · NUCLEAR CHEMISTRY REVIEW · 4 SECURITY LOCKS</div>
+      <p class="hero-lede">
+        The isotope containment chamber is sealed under automatic lockdown. Clear all four diagnostic locks—radioisotope stability, radiation penetration, decay protocols, and nuclear equation balancing—to recover the 4-digit override code.
+      </p>
+    </header>
+
+    <!-- Vault Telemetry & Code Strip -->
+    <section class="panel telemetry-bar" aria-label="Vault override status">
+      <div>
+        <div class="coord-label" style="margin-bottom: var(--space-xs);">Master Override Code</div>
+        <div class="code-vault-strip">
+          <div class="code-digit-box" id="digit-box-1">
+            <span class="code-digit-label">Lock 1</span>
+            <span class="code-digit-value" id="digit-val-1">—</span>
+          </div>
+          <div class="code-digit-box" id="digit-box-2">
+            <span class="code-digit-label">Lock 2</span>
+            <span class="code-digit-value" id="digit-val-2">—</span>
+          </div>
+          <div class="code-digit-box" id="digit-box-3">
+            <span class="code-digit-label">Lock 3</span>
+            <span class="code-digit-value" id="digit-val-3">—</span>
+          </div>
+          <div class="code-digit-box" id="digit-box-4">
+            <span class="code-digit-label">Lock 4</span>
+            <span class="code-digit-value" id="digit-val-4">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-readout">
+        <div class="coord-label">Containment Status</div>
+        <div class="status-pill-row">
+          <span class="badge error" id="vault-status-badge">Vault Sealed</span>
+          <span class="badge" id="locks-cleared-badge">0 / 4 Locks Cleared</span>
+          <span class="badge brass" id="attempts-badge">Checks: 0</span>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn" id="toggle-ref-btn" onclick="toggleReferenceDrawer()">
+          <i data-lucide="book-open" aria-hidden="true" style="width:16px;height:16px;"></i>
+          Periodic &amp; Decay Key
+        </button>
+        <button type="button" class="btn" id="reset-lab-btn" onclick="handleResetLab(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i>
+          Reset Lab
+        </button>
+      </div>
+    </section>
+
+    <!-- Collapsible Periodic & Particle Reference Drawer -->
+    <section class="reference-drawer" id="reference-drawer" aria-label="Periodic table and radiation reference">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;">
+        <div>
+          <div class="coord-label">Lab Reference Key</div>
+          <h2 class="section-title" style="margin-top:2px;">Atomic Numbers &amp; Decay Particles</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="toggleReferenceDrawer()">Close Reference</button>
+      </div>
+      <div class="ref-grid">
+        <div>
+          <div class="field-label" style="margin-bottom:var(--space-sm);">Periodic Table Excerpt (Atomic Number Z = Protons)</div>
+          <div class="element-mini-grid" id="periodic-mini-grid"></div>
+        </div>
+        <div class="observation-well">
+          <div class="field-label" style="color:var(--primary);margin-bottom:var(--space-sm);">Nuclear Notation Guide</div>
+          <p style="margin:0 0 var(--space-sm) 0;font-family:var(--font-body);font-size:0.875rem;color:var(--on-surface-variant);">
+            Top number (<strong style="color:var(--tertiary);">A</strong>) = Mass Number (protons + neutrons).<br>
+            Bottom number (<strong style="color:var(--tertiary);">Z</strong>) = Atomic Number (protons / charge).
+          </p>
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th>Radiation</th>
+                <th>Notation</th>
+                <th>Charge</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Alpha</td>
+                <td class="mono-num">⁴₂He (or ⁴₂α)</td>
+                <td class="mono-num">+2</td>
+              </tr>
+              <tr>
+                <td>Beta</td>
+                <td class="mono-num">⁰₋₁e (or ⁰₋₁β)</td>
+                <td class="mono-num">-1</td>
+              </tr>
+              <tr>
+                <td>Gamma</td>
+                <td class="mono-num">⁰₀γ</td>
+                <td class="mono-num">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Station Lock Navigation -->
+    <nav class="lock-nav-grid" aria-label="Escape room security locks">
+      <button type="button" class="lock-tab active" id="nav-tab-1" onclick="selectChamber(1)">
+        <span class="lock-tab-head">
+          <span>Lock 01</span>
+          <span id="nav-state-1">Sealed</span>
+        </span>
+        <span class="lock-tab-title">Isotope Core</span>
+      </button>
+      <button type="button" class="lock-tab" id="nav-tab-2" onclick="selectChamber(2)">
+        <span class="lock-tab-head">
+          <span>Lock 02</span>
+          <span id="nav-state-2">Sealed</span>
+        </span>
+        <span class="lock-tab-title">Shielding &amp; Rank</span>
+      </button>
+      <button type="button" class="lock-tab" id="nav-tab-3" onclick="selectChamber(3)">
+        <span class="lock-tab-head">
+          <span>Lock 03</span>
+          <span id="nav-state-3">Sealed</span>
+        </span>
+        <span class="lock-tab-title">Decay Protocols</span>
+      </button>
+      <button type="button" class="lock-tab" id="nav-tab-4" onclick="selectChamber(4)">
+        <span class="lock-tab-head">
+          <span>Lock 04</span>
+          <span id="nav-state-4">Sealed</span>
+        </span>
+        <span class="lock-tab-title">Decay Equations</span>
+      </button>
+      <button type="button" class="lock-tab" id="nav-tab-5" onclick="selectChamber(5)">
+        <span class="lock-tab-head">
+          <span>Override</span>
+          <span id="nav-state-5">Locked</span>
+        </span>
+        <span class="lock-tab-title">Vault Escape</span>
+      </button>
+    </nav>
+
+    <!-- CHAMBER 1: Radioisotope Properties -->
+    <section class="panel chamber-panel active" id="chamber-1" aria-labelledby="chamber-1-heading">
+      <div class="chamber-header">
+        <div>
+          <div class="coord-label">Security Lock 01 · Radioisotope Stability</div>
+          <h2 class="section-title" id="chamber-1-heading">Isotope Core Diagnostic</h2>
+          <p class="section-subtitle">
+            Inspect how neutron count alters nuclear stability, then complete the nuclear chemistry diagnostic log using the word bank.
+          </p>
+        </div>
+        <span class="badge brass" id="lock1-badge">Code Digit 1: Locked</span>
+      </div>
+
+      <div class="two-col-split">
+        <!-- Left: Interactive Fill-in-the-Blank Log -->
+        <div class="panel-low">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-sm);gap:var(--space-sm);flex-wrap:wrap;">
+            <span class="field-label">Nuclear Decay Field Log (Click a slot, then pick a term)</span>
+            <button type="button" class="btn btn-sm" onclick="clearLock1Slots()">Clear Slots</button>
+          </div>
+          <p class="log-prose" id="lock1-prose"></p>
+
+          <div class="field-label" style="margin-top:var(--space-md);">Diagnostic Word Bank</div>
+          <div class="word-bank" id="lock1-word-bank"></div>
+
+          <div class="feedback-box" id="feedback-1" role="status" aria-live="polite"></div>
+
+          <div class="action-footer">
+            <button type="button" class="btn" onclick="showHint(1)">
+              <i data-lucide="help-circle" aria-hidden="true" style="width:16px;height:16px;"></i>
+              Request Hint
+            </button>
+            <button type="button" class="btn btn-primary" onclick="verifyLock1()">Verify Core Diagnostic</button>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Nucleus Stability Simulator -->
+        <div class="observation-well">
+          <div class="coord-label" style="margin-bottom:var(--space-xs);">Interactive Carbon Nucleus Inspector</div>
+          <p style="font-family:var(--font-body);font-size:0.875rem;color:var(--on-surface-variant);margin:0 0 var(--space-md) 0;">
+            Carbon always has <strong>6 protons</strong>. Adjust the neutron count to compare Carbon-12, Carbon-13, and unstable Carbon-14.
+          </p>
+
+          <div class="field-group" style="margin-bottom:var(--space-md);">
+            <label class="field-label" for="neutron-slider">Neutrons (n⁰): <span id="neutron-count-label" style="color:var(--primary);">8</span></label>
+            <input type="range" id="neutron-slider" class="lab-range" min="5" max="9" step="1" value="8" oninput="updateNucleusInspector(this.value)">
+          </div>
+
+          <div style="display:flex;justify-content:center;padding:var(--space-sm) 0;">
+            <svg id="nucleus-svg" viewBox="0 0 240 180" width="240" height="180" role="img" aria-label="Carbon nucleus proton and neutron diagram">
+              <circle cx="120" cy="90" r="76" fill="none" stroke="var(--outline-variant)" stroke-dasharray="4 4" stroke-width="1.5"/>
+              <circle cx="120" cy="90" r="56" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1"/>
+              <g id="nucleons-layer"></g>
+            </svg>
+          </div>
+
+          <div style="display:flex;justify-content:center;gap:var(--space-md);font-size:0.75rem;color:var(--on-surface-variant);margin-bottom:var(--space-sm);">
+            <span><strong style="color:var(--data-1);">●</strong> Proton (+1)</span>
+            <span><strong style="color:var(--data-2);">●</strong> Neutron (0)</span>
+          </div>
+
+          <div class="nucleus-stats-grid">
+            <div class="stat-tile">
+              <div class="field-label">Isotope</div>
+              <div class="stat-tile-val" id="insp-isotope">Carbon-14</div>
+            </div>
+            <div class="stat-tile">
+              <div class="field-label">Mass Number</div>
+              <div class="stat-tile-val" id="insp-mass">14</div>
+            </div>
+            <div class="stat-tile">
+              <div class="field-label">n⁰ : p⁺ Ratio</div>
+              <div class="stat-tile-val" id="insp-ratio">1.33 : 1</div>
+            </div>
+            <div class="stat-tile">
+              <div class="field-label">Nuclear State</div>
+              <div class="stat-tile-val" id="insp-state" style="font-size:0.9375rem;color:var(--error);">Unstable (Radioisotope)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAMBER 2: Shielding & Penetration Ranking -->
+    <section class="panel chamber-panel" id="chamber-2" aria-labelledby="chamber-2-heading">
+      <div class="chamber-header">
+        <div>
+          <div class="coord-label">Security Lock 02 · Ionizing Radiation</div>
+          <h2 class="section-title" id="chamber-2-heading">Shielding Lab &amp; Penetration Ranking</h2>
+          <p class="section-subtitle">
+            Test alpha, beta, and gamma emissions against containment barriers, then rank them from most to least penetrating and match each detector profile.
+          </p>
+        </div>
+        <span class="badge brass" id="lock2-badge">Code Digit 2: Locked</span>
+      </div>
+
+      <!-- Interactive Radiation Penetration Simulator -->
+      <div class="observation-well" style="margin-bottom:var(--space-lg);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-sm);margin-bottom:var(--space-md);">
+          <div class="coord-label">Containment Barrier Test Bench</div>
+          <div class="beam-controls" style="margin-bottom:0;">
+            <button type="button" class="btn btn-sm beam-btn active" id="beam-btn-all" onclick="selectBeam('all')">Compare All 3</button>
+            <button type="button" class="btn btn-sm beam-btn" id="beam-btn-alpha" onclick="selectBeam('alpha')">Alpha (⁴₂He)</button>
+            <button type="button" class="btn btn-sm beam-btn" id="beam-btn-beta" onclick="selectBeam('beta')">Beta (⁰₋₁e)</button>
+            <button type="button" class="btn btn-sm beam-btn" id="beam-btn-gamma" onclick="selectBeam('gamma')">Gamma (⁰₀γ)</button>
+          </div>
+        </div>
+
+        <svg id="shielding-svg" viewBox="0 0 760 220" width="100%" style="max-height:220px;display:block;" role="img" aria-label="Radiation penetration diagram through paper, aluminum, and lead">
+          <!-- Source emitter -->
+          <rect x="18" y="34" width="84" height="152" rx="4" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="60" y="106" text-anchor="middle" fill="var(--on-surface)" font-family="JetBrains Mono" font-size="12">SOURCE</text>
+          <text x="60" y="124" text-anchor="middle" fill="var(--primary)" font-family="JetBrains Mono" font-size="11">EMITTER</text>
+
+          <!-- Barrier 1: Paper -->
+          <rect x="240" y="28" width="14" height="164" fill="var(--on-surface)" opacity="0.85"/>
+          <text x="247" y="208" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11">PAPER / SKIN</text>
+
+          <!-- Barrier 2: Aluminum -->
+          <rect x="420" y="28" width="24" height="164" fill="var(--secondary)"/>
+          <text x="432" y="208" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11">ALUMINUM (3 mm)</text>
+
+          <!-- Barrier 3: Thick Lead -->
+          <rect x="610" y="24" width="54" height="172" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="2"/>
+          <text x="637" y="208" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11">THICK LEAD / CONCRETE</text>
+
+          <!-- Alpha Beam (y=62) -->
+          <g id="beam-track-alpha">
+            <text x="114" y="54" fill="var(--data-4)" font-family="JetBrains Mono" font-size="11">ALPHA (α, +2)</text>
+            <line x1="102" y1="64" x2="238" y2="64" stroke="var(--data-4)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="238" cy="64" r="6" fill="var(--data-4)"/>
+          </g>
+
+          <!-- Beta Beam (y=110) -->
+          <g id="beam-track-beta">
+            <text x="114" y="100" fill="var(--data-2)" font-family="JetBrains Mono" font-size="11">BETA (β, -1)</text>
+            <line x1="102" y1="110" x2="418" y2="110" stroke="var(--data-2)" stroke-width="2.5" stroke-dasharray="8 4"/>
+            <circle cx="418" cy="110" r="5" fill="var(--data-2)"/>
+          </g>
+
+          <!-- Gamma Beam (y=158) -->
+          <g id="beam-track-gamma">
+            <text x="114" y="148" fill="var(--data-1)" font-family="JetBrains Mono" font-size="11">GAMMA (γ, 0)</text>
+            <path d="M102 158 Q112 148 122 158 T142 158 T162 158 T182 158 T202 158 T222 158 T242 158 T262 158 T282 158 T302 158 T322 158 T342 158 T362 158 T382 158 T402 158 T422 158 T442 158 T462 158 T482 158 T502 158 T522 158 T542 158 T562 158 T582 158 T602 158 T622 158 T634 158" fill="none" stroke="var(--data-1)" stroke-width="2"/>
+            <circle cx="634" cy="158" r="5" fill="var(--data-1)"/>
+          </g>
+        </svg>
+
+        <div id="beam-detail-caption" style="margin-top:var(--space-sm);font-family:var(--font-body);font-size:0.875rem;color:var(--on-surface-variant);border-top:var(--hairline);padding-top:var(--space-sm);">
+          Comparing all three emissions: Alpha stops at paper, Beta stops at thin aluminum, and Gamma requires thick lead or concrete shielding.
+        </div>
+      </div>
+
+      <!-- Part A: Penetration Ranking -->
+      <div class="panel-low" style="margin-bottom:var(--space-lg);">
+        <div class="field-label" style="color:var(--primary);margin-bottom:var(--space-sm);">Part A · Rank Ionizing Radiation from Most to Least Penetrating</div>
+        <div class="ranking-row">
+          <div class="field-group">
+            <label class="field-label" for="rank-1">1st (Most Penetrating)</label>
+            <select id="rank-1" class="lab-select" onchange="saveStateDebounced()">
+              <option value="">Select radiation…</option>
+              <option value="alpha">Alpha (α)</option>
+              <option value="beta">Beta (β)</option>
+              <option value="gamma">Gamma (γ)</option>
+            </select>
+          </div>
+          <div class="rank-gt" aria-hidden="true">&gt;</div>
+          <div class="field-group">
+            <label class="field-label" for="rank-2">2nd (Moderate)</label>
+            <select id="rank-2" class="lab-select" onchange="saveStateDebounced()">
+              <option value="">Select radiation…</option>
+              <option value="alpha">Alpha (α)</option>
+              <option value="beta">Beta (β)</option>
+              <option value="gamma">Gamma (γ)</option>
+            </select>
+          </div>
+          <div class="rank-gt" aria-hidden="true">&gt;</div>
+          <div class="field-group">
+            <label class="field-label" for="rank-3">3rd (Least Penetrating)</label>
+            <select id="rank-3" class="lab-select" onchange="saveStateDebounced()">
+              <option value="">Select radiation…</option>
+              <option value="alpha">Alpha (α)</option>
+              <option value="beta">Beta (β)</option>
+              <option value="gamma">Gamma (γ)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: Detector Signature Identification -->
+      <div class="field-label" style="color:var(--primary);">Part B · Match Each Detector Reading to Its Radiation Type</div>
+      <div class="signature-list">
+        <div class="signature-card">
+          <div>
+            <div class="coord-label">Sensor Log A</div>
+            <p style="margin:4px 0 0 0;">High-energy electromagnetic wave with <strong>no mass</strong> and <strong>0 charge</strong> (⁰₀γ). Penetrates aluminum easily; attenuated by thick lead.</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sig-a">Sensor A Type</label>
+            <select id="sig-a" class="lab-select" onchange="saveStateDebounced()">
+              <option value="">Select type…</option>
+              <option value="alpha">Alpha</option>
+              <option value="beta">Beta</option>
+              <option value="gamma">Gamma</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="signature-card">
+          <div>
+            <div class="coord-label">Sensor Log B</div>
+            <p style="margin:4px 0 0 0;">Consists of 2 protons and 2 neutrons (<strong>⁴₂He nucleus</strong>) with a <strong>+2 charge</strong>. Stopped completely by a sheet of paper.</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sig-b">Sensor B Type</label>
+            <select id="sig-b" class="lab-select" onchange="saveStateDebounced()">
+              <option value="">Select type…</option>
+              <option value="alpha">Alpha</option>
+              <option value="beta">Beta</option>
+              <option value="gamma">Gamma</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="signature-card">
+          <div>
+            <div class="coord-label">Sensor Log C</div>
+            <p style="margin:4px 0 0 0;">Fast-moving electron emitted from a decaying neutron (<strong>⁰₋₁e</strong>) with a <strong>-1 charge</strong>. Passes through paper, stopped by 3 mm aluminum.</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sig-c">Sensor C Type</label>
+            <select id="sig-c" class="lab-select" onchange="saveStateDebounced()">
+              <option value="">Select type…</option>
+              <option value="alpha">Alpha</option>
+              <option value="beta">Beta</option>
+              <option value="gamma">Gamma</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-box" id="feedback-2" role="status" aria-live="polite"></div>
+
+      <div class="action-footer">
+        <button type="button" class="btn" onclick="showHint(2)">
+          <i data-lucide="help-circle" aria-hidden="true" style="width:16px;height:16px;"></i>
+          Request Hint
+        </button>
+        <button type="button" class="btn btn-primary" onclick="verifyLock2()">Verify Shielding Lock</button>
+      </div>
+    </section>
+
+    <!-- CHAMBER 3: Decay Protocols & Half-Life Audit -->
+    <section class="panel chamber-panel" id="chamber-3" aria-labelledby="chamber-3-heading">
+      <div class="chamber-header">
+        <div>
+          <div class="coord-label">Security Lock 03 · Radioisotope Rules &amp; Decay Rates</div>
+          <h2 class="section-title" id="chamber-3-heading">Decay Protocol Audit</h2>
+          <p class="section-subtitle">
+            Evaluate each safety claim as True or False and select the supporting scientific principle. Inspect the Cesium-137 decay curve for half-life context.
+          </p>
+        </div>
+        <span class="badge brass" id="lock3-badge">Code Digit 3: Locked</span>
+      </div>
+
+      <div class="two-col-split">
+        <!-- Left: True/False + Justification -->
+        <div class="protocol-list" id="protocol-list"></div>
+
+        <!-- Right: Cesium-137 Half-Life Plot -->
+        <div class="observation-well">
+          <div class="coord-label" style="margin-bottom:var(--space-xs);">Reference Decay Curve: Cesium-137</div>
+          <p style="font-family:var(--font-body);font-size:0.875rem;color:var(--on-surface-variant);margin:0 0 var(--space-sm) 0;">
+            Every radioisotope decays at its own constant, characteristic rate (half-life = <strong>30 years</strong> for Cs-137).
+          </p>
+
+          <div class="field-group" style="margin-bottom:var(--space-sm);">
+            <label class="field-label" for="halflife-slider">Half-Lives Elapsed: <span id="hl-count-label" style="color:var(--primary);">4</span> (<span id="hl-years-label">120</span> years)</label>
+            <input type="range" id="halflife-slider" class="lab-range" min="0" max="5" step="1" value="4" oninput="updateHalfLifeChart(this.value)">
+          </div>
+
+          <svg id="halflife-svg" viewBox="0 0 360 220" width="100%" style="display:block;" role="img" aria-label="Cesium-137 exponential decay curve over 5 half-lives">
+            <!-- Gridlines -->
+            <line x1="48" y1="20" x2="48" y2="178" stroke="var(--outline-variant)" stroke-width="1.5"/>
+            <line x1="48" y1="178" x2="340" y2="178" stroke="var(--outline-variant)" stroke-width="1.5"/>
+            <line x1="48" y1="99" x2="340" y2="99" stroke="var(--outline-variant)" stroke-dasharray="3 3" stroke-width="1"/>
+            <line x1="48" y1="138.5" x2="340" y2="138.5" stroke="var(--outline-variant)" stroke-dasharray="3 3" stroke-width="1"/>
+
+            <!-- Y labels -->
+            <text x="42" y="25" text-anchor="end" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">100%</text>
+            <text x="42" y="103" text-anchor="end" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">50%</text>
+            <text x="42" y="142" text-anchor="end" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">25%</text>
+            <text x="42" y="181" text-anchor="end" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">0%</text>
+
+            <!-- X labels -->
+            <text x="48" y="196" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">0</text>
+            <text x="106" y="196" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">30y</text>
+            <text x="164" y="196" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">60y</text>
+            <text x="222" y="196" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">90y</text>
+            <text x="280" y="196" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">120y</text>
+            <text x="338" y="196" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">150y</text>
+
+            <!-- Curve path -->
+            <path d="M 48 20 Q 106 99, 164 138.5 T 280 168.1 T 338 173.1" fill="none" stroke="var(--data-2)" stroke-width="2"/>
+            <polyline points="48,20 106,99 164,138.5 222,158.25 280,168.125 338,173.06" fill="none" stroke="var(--data-1)" stroke-width="2"/>
+
+            <!-- Highlight marker -->
+            <line id="hl-guide-line" x1="280" y1="20" x2="280" y2="178" stroke="var(--primary)" stroke-dasharray="3 3" stroke-width="1"/>
+            <circle id="hl-marker" cx="280" cy="168.125" r="5.5" fill="var(--primary)" stroke="var(--background)" stroke-width="1.5"/>
+          </svg>
+
+          <div class="nucleus-stats-grid" style="margin-top:var(--space-sm);">
+            <div class="stat-tile">
+              <div class="field-label">Remaining Sample</div>
+              <div class="stat-tile-val" id="hl-remain-pct">6.25%</div>
+            </div>
+            <div class="stat-tile">
+              <div class="field-label">Fraction Left</div>
+              <div class="stat-tile-val" id="hl-remain-frac">1 / 16</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-box" id="feedback-3" role="status" aria-live="polite"></div>
+
+      <div class="action-footer">
+        <button type="button" class="btn" onclick="showHint(3)">
+          <i data-lucide="help-circle" aria-hidden="true" style="width:16px;height:16px;"></i>
+          Request Hint
+        </button>
+        <button type="button" class="btn btn-primary" onclick="verifyLock3()">Verify Protocol Audit</button>
+      </div>
+    </section>
+
+    <!-- CHAMBER 4: Nuclear Decay Equations -->
+    <section class="panel chamber-panel" id="chamber-4" aria-labelledby="chamber-4-heading">
+      <div class="chamber-header">
+        <div>
+          <div class="coord-label">Security Lock 04 · Conservation of Mass &amp; Charge</div>
+          <h2 class="section-title" id="chamber-4-heading">Nuclear Decay Equation Balancer</h2>
+          <p class="section-subtitle">
+            Complete all five nuclear decay equations with the missing daughter isotope or radiation particle. Mass numbers (top) and atomic numbers (bottom) must balance across the arrow.
+          </p>
+        </div>
+        <span class="badge brass" id="lock4-badge">Code Digit 4: Locked</span>
+      </div>
+
+      <div class="observation-well" style="margin-bottom:var(--space-lg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-md);">
+        <div>
+          <span class="coord-label">Conservation Laws:</span>
+          <span style="margin-left:var(--space-sm);font-size:0.875rem;color:var(--on-surface);">
+            Top (Mass A): <strong style="color:var(--tertiary);">A<sub>parent</sub> = A<sub>1</sub> + A<sub>2</sub></strong>
+            &nbsp;·&nbsp;
+            Bottom (Atomic Z): <strong style="color:var(--tertiary);">Z<sub>parent</sub> = Z<sub>1</sub> + Z<sub>2</sub></strong>
+          </span>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="toggleReferenceDrawer()">Open Periodic Key</button>
+      </div>
+
+      <div class="equation-list" id="equation-list"></div>
+
+      <div class="feedback-box" id="feedback-4" role="status" aria-live="polite"></div>
+
+      <div class="action-footer">
+        <button type="button" class="btn" onclick="showHint(4)">
+          <i data-lucide="help-circle" aria-hidden="true" style="width:16px;height:16px;"></i>
+          Request Hint
+        </button>
+        <button type="button" class="btn btn-primary" onclick="verifyLock4()">Verify All Equations</button>
+      </div>
+    </section>
+
+    <!-- CHAMBER 5: Final Vault Escape -->
+    <section class="panel chamber-panel" id="chamber-5" aria-labelledby="chamber-5-heading">
+      <div class="chamber-header">
+        <div>
+          <div class="coord-label">Master Override Terminal · Containment Release</div>
+          <h2 class="section-title" id="chamber-5-heading">Vault Escape Override</h2>
+          <p class="section-subtitle">
+            Enter the four recovered digits from Locks 01–04 to disengage Containment Vault 238 and export your completed study guide.
+          </p>
+        </div>
+        <span class="badge brass" id="override-status-badge">Awaiting 4-Digit Code</span>
+      </div>
+
+      <div class="override-grid">
+        <div class="panel-low">
+          <div class="field-group" style="margin-bottom:var(--space-md);">
+            <label class="field-label" for="override-code-input">4-Digit Override Code</label>
+            <input type="text" id="override-code-input" class="lab-input mono" maxlength="4" placeholder="0000" aria-describedby="override-help" oninput="saveStateDebounced()">
+            <span id="override-help" style="font-size:0.8125rem;color:var(--on-surface-variant);">
+              Solve Locks 01–04 above to reveal each digit in the telemetry bar.
+            </span>
+          </div>
+
+          <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="attemptEscape()">Disengage Vault Seal</button>
+            <button type="button" class="btn" id="autofill-code-btn" onclick="autofillRecoveredCode()">Use Recovered Digits</button>
+          </div>
+
+          <div class="feedback-box" id="feedback-5" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="observation-well">
+          <div class="coord-label" style="margin-bottom:var(--space-sm);">Recovered Lock Digits</div>
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th>Lock</th>
+                <th>Review Topic</th>
+                <th>Status</th>
+                <th>Digit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-num">01</td>
+                <td>Radioisotope Properties</td>
+                <td id="summary-status-1">Sealed</td>
+                <td class="mono-num" id="summary-digit-1">—</td>
+              </tr>
+              <tr>
+                <td class="mono-num">02</td>
+                <td>Penetration Ranking</td>
+                <td id="summary-status-2">Sealed</td>
+                <td class="mono-num" id="summary-digit-2">—</td>
+              </tr>
+              <tr>
+                <td class="mono-num">03</td>
+                <td>Decay Rate &amp; Identity</td>
+                <td id="summary-status-3">Sealed</td>
+                <td class="mono-num" id="summary-digit-3">—</td>
+              </tr>
+              <tr>
+                <td class="mono-num">04</td>
+                <td>Balancing Equations</td>
+                <td id="summary-status-4">Sealed</td>
+                <td class="mono-num" id="summary-digit-4">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Escape Cleared Victory & Study Review Summary -->
+      <div class="victory-banner" id="victory-banner">
+        <div class="coord-label" style="color:var(--positive);">Containment Seal Disengaged · Escape Complete</div>
+        <h3 class="section-title" style="margin-top:var(--space-xs);">Mission Debrief &amp; Nuclear Decay Cheat Sheet</h3>
+        <p style="margin:var(--space-xs) 0 var(--space-md) 0;color:var(--on-surface-variant);">
+          You cleared all four security locks and unlocked Vault 238. Review the core exam takeaways below or download your study summary.
+        </p>
+
+        <table class="lab-table" style="margin-bottom:var(--space-md);">
+          <thead>
+            <tr>
+              <th>Decay / Radiation</th>
+              <th>Particle Symbol</th>
+              <th>Mass / Charge</th>
+              <th>Stopped By</th>
+              <th>Effect on Nucleus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Alpha (α)</strong></td>
+              <td class="mono-num">⁴₂He</td>
+              <td class="mono-num">4 amu · +2</td>
+              <td>Paper / Skin (Least)</td>
+              <td>A decreases by 4, Z decreases by 2</td>
+            </tr>
+            <tr>
+              <td><strong>Beta (β)</strong></td>
+              <td class="mono-num">⁰₋₁e</td>
+              <td class="mono-num">~0 amu · -1</td>
+              <td>Aluminum sheet (Moderate)</td>
+              <td>A stays same, Z increases by 1</td>
+            </tr>
+            <tr>
+              <td><strong>Gamma (γ)</strong></td>
+              <td class="mono-num">⁰₀γ</td>
+              <td class="mono-num">0 amu · 0</td>
+              <td>Thick Lead / Concrete (Most)</td>
+              <td>Releases energy; A and Z unchanged</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <button type="button" class="btn btn-positive" onclick="exportStudySummary()">
+          <i data-lucide="download" aria-hidden="true" style="width:16px;height:16px;"></i>
+          Export Study Summary (.txt)
+        </button>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Grounded in classroom review sources: Nuclear Decay Equations, Isotopes, and Half-Life Calculations.</span>
+      <span class="mono-num">VAULT 238 · PHYSICAL SCIENCE</span>
+    </footer>
+  </main>
+
+  <script>
+    // --- Reference & Curriculum Data ---
+    const PERIODIC_ELEMENTS = [
+      { z: 1, sym: `H`, name: `Hydrogen` },
+      { z: 2, sym: `He`, name: `Helium` },
+      { z: 5, sym: `B`, name: `Boron` },
+      { z: 6, sym: `C`, name: `Carbon` },
+      { z: 7, sym: `N`, name: `Nitrogen` },
+      { z: 8, sym: `O`, name: `Oxygen` },
+      { z: 11, sym: `Na`, name: `Sodium` },
+      { z: 14, sym: `Si`, name: `Silicon` },
+      { z: 15, sym: `P`, name: `Phosphorus` },
+      { z: 16, sym: `S`, name: `Sulfur` },
+      { z: 29, sym: `Cu`, name: `Copper` },
+      { z: 55, sym: `Cs`, name: `Cesium` },
+      { z: 56, sym: `Ba`, name: `Barium` },
+      { z: 82, sym: `Pb`, name: `Lead` },
+      { z: 84, sym: `Po`, name: `Polonium` },
+      { z: 86, sym: `Rn`, name: `Radon` },
+      { z: 88, sym: `Ra`, name: `Radium` },
+      { z: 90, sym: `Th`, name: `Thorium` },
+      { z: 92, sym: `U`, name: `Uranium` }
+    ];
+
+    const LOCK_DIGITS = { 1: `6`, 2: `3`, 3: `4`, 4: `2` };
+
+    const LOCK1_SLOTS = [
+      { id: 0, answer: `isotopes`, label: `Slot 1` },
+      { id: 1, answer: `protons`, label: `Slot 2` },
+      { id: 2, answer: `neutrons`, label: `Slot 3` },
+      { id: 3, answer: `mass numbers`, label: `Slot 4` },
+      { id: 4, answer: `nucleus`, label: `Slot 5` },
+      { id: 5, answer: `unstable`, label: `Slot 6` },
+      { id: 6, answer: `radioactive decay`, label: `Slot 7` },
+      { id: 7, answer: `stable`, label: `Slot 8` }
+    ];
+
+    const LOCK1_WORDBANK = [
+      `protons`,
+      `isotopes`,
+      `radioactive decay`,
+      `unstable`,
+      `neutrons`,
+      `stable`,
+      `mass numbers`,
+      `nucleus`,
+      `electrons`,
+      `molecules`
+    ];
+
+    const LOCK3_PROTOCOLS = [
+      {
+        id: `p1`,
+        statement: `All radioisotopes decay at different rates.`,
+        answerTF: `true`,
+        answerReason: `characteristic`,
+        reasons: [
+          { value: `characteristic`, text: `Each radioisotope has its own constant, characteristic half-life.` },
+          { value: `same_rate`, text: `All unstable nuclei decay at the exact same speed.` },
+          { value: `temp_boost`, text: `Decay speed depends only on room temperature.` }
+        ]
+      },
+      {
+        id: `p2`,
+        statement: `During radioactive decay, the element's identity does not change.`,
+        answerTF: `false`,
+        answerReason: `transmutation`,
+        reasons: [
+          { value: `transmutation`, text: `Alpha and beta decay change the number of protons (Z), forming a new element.` },
+          { value: `neutrons_only`, text: `Only neutrons are ever emitted, so the proton count stays constant.` },
+          { value: `electrons_orbit`, text: `Valence electrons determine the element's identity.` }
+        ]
+      },
+      {
+        id: `p3`,
+        statement: `Heating or pressurizing a Cesium-137 sample will make it decay faster.`,
+        answerTF: `false`,
+        answerReason: `constant_rate`,
+        reasons: [
+          { value: `constant_rate`, text: `Nuclear decay rate is constant; temperature and pressure cannot speed it up or slow it down.` },
+          { value: `heat_energy`, text: `Adding thermal energy breaks nuclear bonds faster.` },
+          { value: `pressure_force`, text: `High pressure squeezes alpha particles out sooner.` }
+        ]
+      },
+      {
+        id: `p4`,
+        statement: `Carbon-12 (6 p⁺, 6 n⁰) and Carbon-14 (6 p⁺, 8 n⁰) are isotopes of the same element.`,
+        answerTF: `true`,
+        answerReason: `same_protons`,
+        reasons: [
+          { value: `same_protons`, text: `Both atoms have 6 protons (same atomic number), differing only in neutron count.` },
+          { value: `same_mass`, text: `Both atoms have the exact same mass number.` },
+          { value: `both_stable`, text: `Both atoms have stable nuclei.` }
+        ]
+      }
+    ];
+
+    const EQUATIONS = [
+      {
+        id: `eq1`,
+        title: `Equation 1 · Carbon-14 Beta Decay (Find Daughter Nucleus)`,
+        parent: { a: 14, z: 6, sym: `C` },
+        givenProduct: { a: 0, z: -1, sym: `e` },
+        missingPosition: `first`,
+        expected: { a: 14, z: 7, symVariants: [`N`] },
+        allowParticles: false,
+        hintText: `In beta decay, 14 = A + 0 and 6 = Z + (-1). Subtracting -1 adds 1, so Z = 7 (Nitrogen).`
+      },
+      {
+        id: `eq2`,
+        title: `Equation 2 · Uranium-238 Alpha Decay (Find Daughter Nucleus)`,
+        parent: { a: 238, z: 92, sym: `U` },
+        givenProduct: { a: 4, z: 2, sym: `He` },
+        missingPosition: `first`,
+        expected: { a: 234, z: 90, symVariants: [`TH`] },
+        allowParticles: false,
+        hintText: `Subtract the alpha particle: A = 238 - 4 = 234, and Z = 92 - 2 = 90 (Thorium, Th).`
+      },
+      {
+        id: `eq3`,
+        title: `Equation 3 · Phosphorus-32 Decay (Find Emitted Particle)`,
+        parent: { a: 32, z: 15, sym: `P` },
+        givenProduct: { a: 32, z: 16, sym: `S` },
+        missingPosition: `second`,
+        expected: { a: 0, z: -1, symVariants: [`E`, `BETA`, `Β`] },
+        allowParticles: true,
+        hintText: `Mass stays 32 (A = 0), while atomic number rises from 15 to 16 (15 = 16 + (-1)). That is a beta particle (⁰₋₁e).`
+      },
+      {
+        id: `eq4`,
+        title: `Equation 4 · Radium-226 Decay (Find Emitted Particle)`,
+        parent: { a: 226, z: 88, sym: `Ra` },
+        givenProduct: { a: 222, z: 86, sym: `Rn` },
+        missingPosition: `second`,
+        expected: { a: 4, z: 2, symVariants: [`HE`, `ALPHA`, `Α`] },
+        allowParticles: true,
+        hintText: `Mass drops by 4 (226 - 222 = 4) and atomic number drops by 2 (88 - 86 = 2). That is an alpha particle (⁴₂He).`
+      },
+      {
+        id: `eq5`,
+        title: `Equation 5 · Cesium-137 Beta Decay (Find Daughter Nucleus)`,
+        parent: { a: 137, z: 55, sym: `Cs` },
+        givenProduct: { a: 0, z: -1, sym: `e` },
+        missingPosition: `first`,
+        expected: { a: 137, z: 56, symVariants: [`BA`] },
+        allowParticles: false,
+        hintText: `137 = A + 0 (so A = 137), and 55 = Z + (-1) (so Z = 56, Barium, Ba).`
+      }
+    ];
+
+    const STORAGE_KEY = `vault238_nuclear_decay_escape_v1`;
+
+    // --- Mutable Application State ---
+    let appState = {
+      activeChamber: 1,
+      locksCleared: { 1: false, 2: false, 3: false, 4: false },
+      escaped: false,
+      checksCount: 0,
+      hintsUsed: 0,
+      focusedSlot: 0,
+      lock1Slots: Array(8).fill(``),
+      lock2: { rank1: ``, rank2: ``, rank3: ``, sigA: ``, sigB: ``, sigC: `` },
+      lock3: {
+        p1: { tf: ``, reason: `` },
+        p2: { tf: ``, reason: `` },
+        p3: { tf: ``, reason: `` },
+        p4: { tf: ``, reason: `` }
+      },
+      lock4: {
+        eq1: { a: ``, z: ``, sym: `` },
+        eq2: { a: ``, z: ``, sym: `` },
+        eq3: { a: ``, z: ``, sym: `` },
+        eq4: { a: ``, z: ``, sym: `` },
+        eq5: { a: ``, z: ``, sym: `` }
+      },
+      overrideInput: ``
+    };
+
+    let saveTimer = null;
+
+    // --- Persistence Helpers (LocalStorage + Optional Host API) ---
+    async function persistState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        // Ignore storage quota or private mode errors
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore transient host write failures
+        }
+      }
+    }
+
+    function saveStateDebounced() {
+      syncInputsIntoState();
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(function() {
+        persistState();
+      }, 200);
+    }
+
+    function syncInputsIntoState() {
+      const r1 = document.getElementById(`rank-1`);
+      const r2 = document.getElementById(`rank-2`);
+      const r3 = document.getElementById(`rank-3`);
+      const sa = document.getElementById(`sig-a`);
+      const sb = document.getElementById(`sig-b`);
+      const sc = document.getElementById(`sig-c`);
+      if (r1) appState.lock2.rank1 = r1.value;
+      if (r2) appState.lock2.rank2 = r2.value;
+      if (r3) appState.lock2.rank3 = r3.value;
+      if (sa) appState.lock2.sigA = sa.value;
+      if (sb) appState.lock2.sigB = sb.value;
+      if (sc) appState.lock2.sigC = sc.value;
+
+      LOCK3_PROTOCOLS.forEach(function(p) {
+        const sel = document.getElementById(`reason-${p.id}`);
+        if (sel && appState.lock3[p.id]) {
+          appState.lock3[p.id].reason = sel.value;
+        }
+      });
+
+      EQUATIONS.forEach(function(eq) {
+        const aEl = document.getElementById(`${eq.id}-a`);
+        const zEl = document.getElementById(`${eq.id}-z`);
+        const sEl = document.getElementById(`${eq.id}-sym`);
+        if (aEl && zEl && sEl) {
+          appState.lock4[eq.id] = {
+            a: aEl.value.trim(),
+            z: zEl.value.trim(),
+            sym: sEl.value.trim()
+          };
+        }
+      });
+
+      const ovEl = document.getElementById(`override-code-input`);
+      if (ovEl) appState.overrideInput = ovEl.value.trim();
+    }
+
+    // --- UI Builders ---
+    function renderPeriodicMiniGrid() {
+      const grid = document.getElementById(`periodic-mini-grid`);
+      if (!grid) return;
+      grid.innerHTML = PERIODIC_ELEMENTS.map(function(el) {
+        return `<div class="element-tile">
+          <span class="element-tile-z">Z = ${el.z}</span>
+          <span class="element-tile-sym">${el.sym}</span>
+          <span class="element-tile-name">${el.name}</span>
+        </div>`;
+      }).join(``);
+    }
+
+    function renderLock1ProseAndBank() {
+      const prose = document.getElementById(`lock1-prose`);
+      const bank = document.getElementById(`lock1-word-bank`);
+      if (!prose || !bank) return;
+
+      function slotBtn(idx) {
+        const val = appState.lock1Slots[idx];
+        const isFocused = appState.focusedSlot === idx;
+        const cls = `blank-slot${isFocused ? ` focused-slot` : ``}${val ? ` filled` : ``}`;
+        const label = val ? val : `Slot ${idx + 1}`;
+        return `<button type="button" class="${cls}" id="slot-btn-${idx}" onclick="focusLock1Slot(${idx})" aria-label="Blank slot ${idx + 1}: ${val || `empty`}">${label}</button>`;
+      }
+
+      prose.innerHTML = `Every element has a variety of ${slotBtn(0)}, which are atoms with the same number of ${slotBtn(1)} but different numbers of ${slotBtn(2)}. This means the isotopes will also have different ${slotBtn(3)}. If the ${slotBtn(4)} of an isotope does not have the right ratio of protons to neutrons, it will be ${slotBtn(5)} (a radioisotope) and can undergo the spontaneous process of ${slotBtn(6)}, and the nucleus will then be more ${slotBtn(7)}.`;
+
+      const usedWords = appState.lock1Slots.filter(Boolean);
+      bank.innerHTML = LOCK1_WORDBANK.map(function(word) {
+        const isUsed = usedWords.includes(word);
+        return `<button type="button" class="word-chip${isUsed ? ` used` : ``}" onclick="assignWordToSlot('${word}')">${word}</button>`;
+      }).join(``);
+    }
+
+    function renderLock3Protocols() {
+      const container = document.getElementById(`protocol-list`);
+      if (!container) return;
+
+      container.innerHTML = LOCK3_PROTOCOLS.map(function(p, idx) {
+        const saved = appState.lock3[p.id] || { tf: ``, reason: `` };
+        const optionsHtml = p.reasons.map(function(r) {
+          const sel = saved.reason === r.value ? ` selected` : ``;
+          return `<option value="${r.value}"${sel}>${r.text}</option>`;
+        }).join(``);
+
+        return `<div class="protocol-card" id="protocol-card-${p.id}">
+          <div>
+            <div class="coord-label">Claim 0${idx + 1}</div>
+            <p style="margin:4px 0 0 0;font-weight:500;">${p.statement}</p>
+          </div>
+          <div class="protocol-controls">
+            <div class="field-group">
+              <span class="field-label">Verdict</span>
+              <div class="tf-group">
+                <button type="button" class="tf-btn${saved.tf === `true` ? ` selected` : ``}" id="tf-${p.id}-true" onclick="setProtocolTF('${p.id}', 'true')">True</button>
+                <button type="button" class="tf-btn${saved.tf === `false` ? ` selected` : ``}" id="tf-${p.id}-false" onclick="setProtocolTF('${p.id}', 'false')">False</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="reason-${p.id}">Scientific Justification</label>
+              <select id="reason-${p.id}" class="lab-select" onchange="saveStateDebounced()">
+                <option value="">Select reasoning…</option>
+                ${optionsHtml}
+              </select>
+            </div>
+          </div>
+        </div>`;
+      }).join(``);
+    }
+
+    function renderLock4Equations() {
+      const list = document.getElementById(`equation-list`);
+      if (!list) return;
+
+      list.innerHTML = EQUATIONS.map(function(eq) {
+        const saved = appState.lock4[eq.id] || { a: ``, z: ``, sym: `` };
+
+        const parentHtml = `<div class="nuclide">
+          <div class="nuclide-nums"><span>${eq.parent.a}</span><span>${eq.parent.z}</span></div>
+          <div class="nuclide-sym">${eq.parent.sym}</div>
+        </div>`;
+
+        const givenHtml = `<div class="nuclide">
+          <div class="nuclide-nums"><span>${eq.givenProduct.a}</span><span>${eq.givenProduct.z}</span></div>
+          <div class="nuclide-sym">${eq.givenProduct.sym}</div>
+        </div>`;
+
+        const builderHtml = `<div class="nuclide-builder">
+          <div class="nuclide-inputs-stack">
+            <div class="mini-input-wrap">
+              <label class="mini-label" for="${eq.id}-a">Mass A</label>
+              <input type="number" id="${eq.id}-a" class="mini-num-input" value="${saved.a}" placeholder="A" oninput="onEquationInput('${eq.id}')">
+            </div>
+            <div class="mini-input-wrap">
+              <label class="mini-label" for="${eq.id}-z">Atom Z</label>
+              <input type="number" id="${eq.id}-z" class="mini-num-input" value="${saved.z}" placeholder="Z" oninput="onEquationInput('${eq.id}')">
+            </div>
+          </div>
+          <div class="mini-input-wrap">
+            <label class="mini-label" for="${eq.id}-sym">Symbol</label>
+            <input type="text" id="${eq.id}-sym" class="mini-sym-input" maxlength="5" value="${saved.sym}" placeholder="?" oninput="onEquationInput('${eq.id}')">
+          </div>
+        </div>`;
+
+        const rhs = eq.missingPosition === `first`
+          ? `${builderHtml} <span class="eq-op">+</span> ${givenHtml}`
+          : `${givenHtml} <span class="eq-op">+</span> ${builderHtml}`;
+
+        const particleChips = eq.allowParticles
+          ? `<div class="quick-particles">
+              <span class="field-label" style="margin-right:4px;">Quick Particle:</span>
+              <button type="button" class="btn btn-sm" onclick="fillParticle('${eq.id}', 4, 2, 'He')">⁴₂He (α)</button>
+              <button type="button" class="btn btn-sm" onclick="fillParticle('${eq.id}', 0, -1, 'e')">⁰₋₁e (β)</button>
+              <button type="button" class="btn btn-sm" onclick="fillParticle('${eq.id}', 0, 0, 'γ')">⁰₀γ (γ)</button>
+            </div>`
+          : `<span class="field-label" style="color:var(--on-surface-variant);">Use Periodic Key to match Z to element symbol</span>`;
+
+        return `<div class="equation-card" id="card-${eq.id}">
+          <div class="coord-label">${eq.title}</div>
+          <div class="equation-row">
+            ${parentHtml}
+            <span class="eq-op">→</span>
+            ${rhs}
+          </div>
+          <div class="eq-footer">
+            ${particleChips}
+            <span class="badge" id="eq-balance-${eq.id}">A &amp; Z Pending</span>
+          </div>
+        </div>`;
+      }).join(``);
+
+      EQUATIONS.forEach(function(eq) {
+        updateEquationBalanceBadge(eq.id);
+      });
+    }
+
+    // --- Interactive Inspectors ---
+    function updateNucleusInspector(neutronsStr) {
+      const n = parseInt(neutronsStr, 10);
+      const protons = 6;
+      const mass = protons + n;
+      const ratio = (n / protons).toFixed(2);
+
+      const nLabel = document.getElementById(`neutron-count-label`);
+      const isoEl = document.getElementById(`insp-isotope`);
+      const massEl = document.getElementById(`insp-mass`);
+      const ratioEl = document.getElementById(`insp-ratio`);
+      const stateEl = document.getElementById(`insp-state`);
+      const layer = document.getElementById(`nucleons-layer`);
+
+      if (nLabel) nLabel.textContent = String(n);
+      if (isoEl) isoEl.textContent = `Carbon-${mass}`;
+      if (massEl) massEl.textContent = String(mass);
+      if (ratioEl) ratioEl.textContent = `${ratio} : 1`;
+
+      const isStable = (n === 6 || n === 7);
+      if (stateEl) {
+        if (isStable) {
+          stateEl.textContent = `Stable Isotope`;
+          stateEl.style.color = `var(--positive)`;
+        } else {
+          stateEl.textContent = `Unstable (Radioisotope)`;
+          stateEl.style.color = `var(--error)`;
+        }
+      }
+
+      if (layer) {
+        const total = protons + n;
+        let svgDots = ``;
+        for (let i = 0; i < total; i++) {
+          const angle = i * 2.39996;
+          const radius = 8 + Math.sqrt(i) * 11;
+          const cx = (120 + Math.cos(angle) * radius).toFixed(1);
+          const cy = (90 + Math.sin(angle) * radius).toFixed(1);
+          const isProton = i % 2 === 0 && (i / 2) < protons ? true : (i >= n * 2);
+          const fill = isProton ? `var(--data-1)` : `var(--data-2)`;
+          svgDots += `<circle cx="${cx}" cy="${cy}" r="7.5" fill="${fill}" stroke="var(--background)" stroke-width="1.2"/>`;
+        }
+        layer.innerHTML = svgDots;
+      }
+    }
+
+    function selectBeam(mode) {
+      const modes = [`all`, `alpha`, `beta`, `gamma`];
+      modes.forEach(function(m) {
+        const btn = document.getElementById(`beam-btn-${m}`);
+        if (btn) btn.classList.toggle(`active`, m === mode);
+      });
+
+      const tAlpha = document.getElementById(`beam-track-alpha`);
+      const tBeta = document.getElementById(`beam-track-beta`);
+      const tGamma = document.getElementById(`beam-track-gamma`);
+      if (tAlpha) tAlpha.style.opacity = (mode === `all` || mode === `alpha`) ? `1` : `0.16`;
+      if (tBeta) tBeta.style.opacity = (mode === `all` || mode === `beta`) ? `1` : `0.16`;
+      if (tGamma) tGamma.style.opacity = (mode === `all` || mode === `gamma`) ? `1` : `0.16`;
+
+      const caption = document.getElementById(`beam-detail-caption`);
+      if (!caption) return;
+      if (mode === `alpha`) {
+        caption.innerHTML = `<strong>Alpha (⁴₂He):</strong> Heavy +2 helium nucleus. Least penetrating—stopped immediately by a single sheet of paper or outer skin.`;
+      } else if (mode === `beta`) {
+        caption.innerHTML = `<strong>Beta (⁰₋₁e):</strong> Fast -1 electron. Moderate penetrating power—passes through paper, stopped by a 3 mm aluminum sheet.`;
+      } else if (mode === `gamma`) {
+        caption.innerHTML = `<strong>Gamma (⁰₀γ):</strong> High-energy wave with 0 mass and 0 charge. Most penetrating—passes through paper and aluminum, requiring thick lead or concrete.`;
+      } else {
+        caption.innerHTML = `Comparing all three emissions: Alpha stops at paper, Beta stops at thin aluminum, and Gamma requires thick lead or concrete shielding.`;
+      }
+    }
+
+    function updateHalfLifeChart(halfLivesStr) {
+      const hl = parseInt(halfLivesStr, 10);
+      const years = hl * 30;
+      const pct = (100 / Math.pow(2, hl));
+      const denom = Math.pow(2, hl);
+
+      const hlCountEl = document.getElementById(`hl-count-label`);
+      const hlYearsEl = document.getElementById(`hl-years-label`);
+      const pctEl = document.getElementById(`hl-remain-pct`);
+      const fracEl = document.getElementById(`hl-remain-frac`);
+      const marker = document.getElementById(`hl-marker`);
+      const guide = document.getElementById(`hl-guide-line`);
+
+      if (hlCountEl) hlCountEl.textContent = String(hl);
+      if (hlYearsEl) hlYearsEl.textContent = String(years);
+      if (pctEl) pctEl.textContent = `${Number.isInteger(pct) ? pct : pct.toFixed(2)}%`;
+      if (fracEl) fracEl.textContent = hl === 0 ? `1 / 1` : `1 / ${denom}`;
+
+      const x = 48 + hl * 58;
+      const y = 178 - (158 / Math.pow(2, hl));
+      if (marker) {
+        marker.setAttribute(`cx`, String(x));
+        marker.setAttribute(`cy`, y.toFixed(2));
+      }
+      if (guide) {
+        guide.setAttribute(`x1`, String(x));
+        guide.setAttribute(`x2`, String(x));
+      }
+    }
+
+    // --- Lock 1 Handlers ---
+    function focusLock1Slot(idx) {
+      appState.focusedSlot = idx;
+      renderLock1ProseAndBank();
+      persistState();
+    }
+
+    function assignWordToSlot(word) {
+      const slot = appState.focusedSlot;
+      const existingIdx = appState.lock1Slots.indexOf(word);
+      if (existingIdx !== -1 && existingIdx !== slot) {
+        appState.lock1Slots[existingIdx] = ``;
+      }
+      appState.lock1Slots[slot] = word;
+
+      const nextEmpty = appState.lock1Slots.findIndex(function(val, i) {
+        return i > slot && !val;
+      });
+      if (nextEmpty !== -1) {
+        appState.focusedSlot = nextEmpty;
+      } else {
+        const anyEmpty = appState.lock1Slots.findIndex(function(val) { return !val; });
+        if (anyEmpty !== -1) appState.focusedSlot = anyEmpty;
+      }
+
+      renderLock1ProseAndBank();
+      persistState();
+    }
+
+    function clearLock1Slots() {
+      appState.lock1Slots = Array(8).fill(``);
+      appState.focusedSlot = 0;
+      const fb = document.getElementById(`feedback-1`);
+      if (fb) fb.className = `feedback-box`;
+      renderLock1ProseAndBank();
+      persistState();
+    }
+
+    function verifyLock1() {
+      appState.checksCount += 1;
+      const wrongSlots = [];
+      let emptyCount = 0;
+
+      LOCK1_SLOTS.forEach(function(slotObj, idx) {
+        const val = appState.lock1Slots[idx];
+        const btn = document.getElementById(`slot-btn-${idx}`);
+        if (!val) {
+          emptyCount += 1;
+          return;
+        }
+        const ok = val === slotObj.answer;
+        if (!ok) wrongSlots.push(idx + 1);
+        if (btn) {
+          btn.classList.remove(`correct`, `incorrect`);
+          btn.classList.add(ok ? `correct` : `incorrect`);
+        }
+      });
+
+      const fb = document.getElementById(`feedback-1`);
+      if (emptyCount > 0) {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Incomplete Diagnostic:</strong> ${emptyCount} slot(s) still need a term from the word bank.`;
+        }
+        updateTelemetryUI();
+        persistState();
+        return;
+      }
+
+      if (wrongSlots.length === 0) {
+        appState.locksCleared[1] = true;
+        if (fb) {
+          fb.className = `feedback-box show success`;
+          fb.innerHTML = `<strong>Lock 01 Cleared!</strong> Isotopes share protons but differ in neutrons and mass number. An unstable nucleus undergoes radioactive decay to become more stable. Recovered Digit 1: <strong>${LOCK_DIGITS[1]}</strong>.`;
+        }
+      } else {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Check Slot(s) ${wrongSlots.join(`, `)}:</strong> Review how protons vs. neutrons define isotopes, and how an imbalanced nucleus achieves stability.`;
+        }
+      }
+
+      updateTelemetryUI();
+      persistState();
+    }
+
+    // --- Lock 2 Handlers ---
+    function verifyLock2() {
+      syncInputsIntoState();
+      appState.checksCount += 1;
+      const d = appState.lock2;
+      const fb = document.getElementById(`feedback-2`);
+
+      if (!d.rank1 || !d.rank2 || !d.rank3 || !d.sigA || !d.sigB || !d.sigC) {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Incomplete Check:</strong> Complete all three penetration ranks and all three detector logs before verifying.`;
+        }
+        updateTelemetryUI();
+        persistState();
+        return;
+      }
+
+      const rankOK = (d.rank1 === `gamma` && d.rank2 === `beta` && d.rank3 === `alpha`);
+      const sigOK = (d.sigA === `gamma` && d.sigB === `alpha` && d.sigC === `beta`);
+
+      if (rankOK && sigOK) {
+        appState.locksCleared[2] = true;
+        if (fb) {
+          fb.className = `feedback-box show success`;
+          fb.innerHTML = `<strong>Lock 02 Cleared!</strong> Penetration order confirmed: <strong>Gamma &gt; Beta &gt; Alpha</strong>. Recovered Digit 2: <strong>${LOCK_DIGITS[2]}</strong>.`;
+        }
+      } else {
+        const issues = [];
+        if (!rankOK) issues.push(`Penetration ranking should go from <em>most</em> penetrating (passes through paper and aluminum) to <em>least</em> penetrating (stopped by paper).`);
+        if (!sigOK) issues.push(`Match the detector properties: +2 helium nucleus = Alpha, -1 electron = Beta, 0 charge wave = Gamma.`);
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Calibration Mismatch:</strong> ${issues.join(` `)}`;
+        }
+      }
+
+      updateTelemetryUI();
+      persistState();
+    }
+
+    // --- Lock 3 Handlers ---
+    function setProtocolTF(pid, val) {
+      if (!appState.lock3[pid]) appState.lock3[pid] = { tf: ``, reason: `` };
+      appState.lock3[pid].tf = val;
+
+      const tBtn = document.getElementById(`tf-${pid}-true`);
+      const fBtn = document.getElementById(`tf-${pid}-false`);
+      if (tBtn) tBtn.classList.toggle(`selected`, val === `true`);
+      if (fBtn) fBtn.classList.toggle(`selected`, val === `false`);
+      saveStateDebounced();
+    }
+
+    function verifyLock3() {
+      syncInputsIntoState();
+      appState.checksCount += 1;
+      const fb = document.getElementById(`feedback-3`);
+
+      const missing = [];
+      const wrong = [];
+
+      LOCK3_PROTOCOLS.forEach(function(p, idx) {
+        const entry = appState.lock3[p.id];
+        if (!entry || !entry.tf || !entry.reason) {
+          missing.push(idx + 1);
+          return;
+        }
+        if (entry.tf !== p.answerTF || entry.reason !== p.answerReason) {
+          wrong.push(idx + 1);
+        }
+      });
+
+      if (missing.length > 0) {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Incomplete Audit:</strong> Select both a True/False verdict and a justification for Claim(s) ${missing.join(`, `)}.`;
+        }
+        updateTelemetryUI();
+        persistState();
+        return;
+      }
+
+      if (wrong.length === 0) {
+        appState.locksCleared[3] = true;
+        if (fb) {
+          fb.className = `feedback-box show success`;
+          fb.innerHTML = `<strong>Lock 03 Cleared!</strong> Decay rates are constant and unique per radioisotope, and radioactive decay alters proton count to create a new element. Recovered Digit 3: <strong>${LOCK_DIGITS[3]}</strong>.`;
+        }
+      } else {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Audit Error on Claim(s) ${wrong.join(`, `)}:</strong> Remember that radioactive decay rates are constant and unaffected by temperature, and changing proton number changes the element.`;
+        }
+      }
+
+      updateTelemetryUI();
+      persistState();
+    }
+
+    // --- Lock 4 Handlers ---
+    function fillParticle(eqId, a, z, sym) {
+      const aEl = document.getElementById(`${eqId}-a`);
+      const zEl = document.getElementById(`${eqId}-z`);
+      const sEl = document.getElementById(`${eqId}-sym`);
+      if (aEl) aEl.value = String(a);
+      if (zEl) zEl.value = String(z);
+      if (sEl) sEl.value = sym;
+      onEquationInput(eqId);
+    }
+
+    function onEquationInput(eqId) {
+      updateEquationBalanceBadge(eqId);
+      saveStateDebounced();
+    }
+
+    function updateEquationBalanceBadge(eqId) {
+      const eq = EQUATIONS.find(function(item) { return item.id === eqId; });
+      const badge = document.getElementById(`eq-balance-${eqId}`);
+      const aEl = document.getElementById(`${eqId}-a`);
+      const zEl = document.getElementById(`${eqId}-z`);
+      const sEl = document.getElementById(`${eqId}-sym`);
+      if (!eq || !badge || !aEl || !zEl || !sEl) return;
+
+      const aVal = aEl.value.trim();
+      const zVal = zEl.value.trim();
+      const sVal = sEl.value.trim().toUpperCase();
+
+      if (aVal === `` || zVal === `` || sVal === ``) {
+        badge.className = `badge`;
+        badge.textContent = `A & Z Pending`;
+        return;
+      }
+
+      const aNum = parseInt(aVal, 10);
+      const zNum = parseInt(zVal, 10);
+      const aMatch = (aNum + eq.givenProduct.a === eq.parent.a);
+      const zMatch = (zNum + eq.givenProduct.z === eq.parent.z);
+      const symMatch = eq.expected.symVariants.includes(sVal);
+
+      if (aMatch && zMatch && symMatch) {
+        badge.className = `badge positive`;
+        badge.textContent = `Balanced`;
+      } else if (aMatch && zMatch && !symMatch) {
+        badge.className = `badge brass`;
+        badge.textContent = `Numbers Balanced · Check Symbol`;
+      } else {
+        badge.className = `badge error`;
+        badge.textContent = `Unbalanced (${!aMatch ? `Check A` : `Check Z`})`;
+      }
+    }
+
+    function verifyLock4() {
+      syncInputsIntoState();
+      appState.checksCount += 1;
+      const fb = document.getElementById(`feedback-4`);
+
+      const wrongEqs = [];
+      let incompleteCount = 0;
+
+      EQUATIONS.forEach(function(eq, idx) {
+        const entry = appState.lock4[eq.id];
+        const card = document.getElementById(`card-${eq.id}`);
+        if (!entry || entry.a === `` || entry.z === `` || entry.sym === ``) {
+          incompleteCount += 1;
+          if (card) card.classList.remove(`solved`);
+          return;
+        }
+        const aNum = parseInt(entry.a, 10);
+        const zNum = parseInt(entry.z, 10);
+        const symUp = entry.sym.toUpperCase();
+
+        const isOk = (aNum === eq.expected.a && zNum === eq.expected.z && eq.expected.symVariants.includes(symUp));
+        if (card) card.classList.toggle(`solved`, isOk);
+        if (!isOk) wrongEqs.push({ num: idx + 1, hint: eq.hintText });
+      });
+
+      if (incompleteCount > 0) {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Incomplete Equations:</strong> Fill in Mass Number (A), Atomic Number (Z), and Symbol for all 5 equations (${incompleteCount} remaining).`;
+        }
+        updateTelemetryUI();
+        persistState();
+        return;
+      }
+
+      if (wrongEqs.length === 0) {
+        appState.locksCleared[4] = true;
+        if (fb) {
+          fb.className = `feedback-box show success`;
+          fb.innerHTML = `<strong>Lock 04 Cleared!</strong> All 5 nuclear decay equations are balanced. Recovered Digit 4: <strong>${LOCK_DIGITS[4]}</strong>. Proceed to the Vault Escape tab to disengage the master seal!`;
+        }
+      } else {
+        const firstErr = wrongEqs[0];
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Check Equation(s) ${wrongEqs.map(function(w) { return w.num; }).join(`, `)}:</strong> ${firstErr.hint}`;
+        }
+      }
+
+      updateTelemetryUI();
+      persistState();
+    }
+
+    // --- Hints ---
+    function showHint(lockNum) {
+      appState.hintsUsed += 1;
+      const fb = document.getElementById(`feedback-${lockNum}`);
+      if (!fb) return;
+
+      const hints = {
+        1: `Hint: Isotopes have the same <strong>protons</strong> and different <strong>neutrons</strong> (changing <strong>mass numbers</strong>). An imbalanced <strong>nucleus</strong> is <strong>unstable</strong> and undergoes <strong>radioactive decay</strong> to become <strong>stable</strong>.`,
+        2: `Hint: Think about particle size and charge. <strong>Gamma</strong> rays have no mass or charge (most penetrating), followed by <strong>Beta</strong> (tiny -1 electron), and <strong>Alpha</strong> (+2 helium nucleus, stopped by paper).`,
+        3: `Hint: Radioisotopes each have their own constant half-life unaffected by heat or pressure (Claim 1 True, Claim 3 False). Changing protons during alpha/beta decay creates a new element (Claim 2 False).`,
+        4: `Hint: Add the top numbers (A) and bottom numbers (Z) on the right side—they must equal the parent isotope on the left. Watch out for beta decay: subtracting -1 increases Z by 1!`
+      };
+
+      fb.className = `feedback-box show hint`;
+      fb.innerHTML = hints[lockNum] || ``;
+      persistState();
+    }
+
+    // --- Chamber Navigation & Telemetry ---
+    function selectChamber(num) {
+      appState.activeChamber = num;
+      for (let i = 1; i <= 5; i++) {
+        const panel = document.getElementById(`chamber-${i}`);
+        const tab = document.getElementById(`nav-tab-${i}`);
+        if (panel) panel.classList.toggle(`active`, i === num);
+        if (tab) tab.classList.toggle(`active`, i === num);
+      }
+      persistState();
+    }
+
+    function toggleReferenceDrawer() {
+      const drawer = document.getElementById(`reference-drawer`);
+      if (drawer) drawer.classList.toggle(`open`);
+    }
+
+    function updateTelemetryUI() {
+      let clearedCount = 0;
+      for (let i = 1; i <= 4; i++) {
+        const cleared = !!appState.locksCleared[i];
+        if (cleared) clearedCount += 1;
+
+        const dBox = document.getElementById(`digit-box-${i}`);
+        const dVal = document.getElementById(`digit-val-${i}`);
+        const lockBadge = document.getElementById(`lock${i}-badge`);
+        const navTab = document.getElementById(`nav-tab-${i}`);
+        const navState = document.getElementById(`nav-state-${i}`);
+        const sumStatus = document.getElementById(`summary-status-${i}`);
+        const sumDigit = document.getElementById(`summary-digit-${i}`);
+
+        if (dBox) dBox.classList.toggle(`unlocked`, cleared);
+        if (dVal) dVal.textContent = cleared ? LOCK_DIGITS[i] : `—`;
+        if (navTab) navTab.classList.toggle(`cleared`, cleared);
+        if (navState) navState.textContent = cleared ? `Cleared` : `Sealed`;
+        if (sumStatus) sumStatus.textContent = cleared ? `Cleared` : `Sealed`;
+        if (sumDigit) sumDigit.textContent = cleared ? LOCK_DIGITS[i] : `—`;
+
+        if (lockBadge) {
+          lockBadge.className = cleared ? `badge positive` : `badge brass`;
+          lockBadge.textContent = cleared ? `Code Digit ${i}: ${LOCK_DIGITS[i]}` : `Code Digit ${i}: Locked`;
+        }
+      }
+
+      const clearedBadge = document.getElementById(`locks-cleared-badge`);
+      if (clearedBadge) {
+        clearedBadge.textContent = `${clearedCount} / 4 Locks Cleared`;
+        clearedBadge.className = clearedCount === 4 ? `badge positive` : `badge`;
+      }
+
+      const attemptsBadge = document.getElementById(`attempts-badge`);
+      if (attemptsBadge) attemptsBadge.textContent = `Checks: ${appState.checksCount}`;
+
+      const nav5 = document.getElementById(`nav-state-5`);
+      const ovBadge = document.getElementById(`override-status-badge`);
+      const vaultBadge = document.getElementById(`vault-status-badge`);
+      const victory = document.getElementById(`victory-banner`);
+
+      if (appState.escaped) {
+        if (vaultBadge) {
+          vaultBadge.className = `badge positive`;
+          vaultBadge.textContent = `Vault Disengaged`;
+        }
+        if (ovBadge) {
+          ovBadge.className = `badge positive`;
+          ovBadge.textContent = `Override Complete`;
+        }
+        if (nav5) nav5.textContent = `Escaped`;
+        if (victory) victory.classList.add(`show`);
+      } else {
+        if (vaultBadge) {
+          vaultBadge.className = `badge error`;
+          vaultBadge.textContent = `Vault Sealed`;
+        }
+        if (ovBadge) {
+          ovBadge.className = clearedCount === 4 ? `badge positive` : `badge brass`;
+          ovBadge.textContent = clearedCount === 4 ? `Ready for Code` : `Awaiting 4-Digit Code`;
+        }
+        if (nav5) nav5.textContent = clearedCount === 4 ? `Ready` : `Locked`;
+        if (victory) victory.classList.remove(`show`);
+      }
+    }
+
+    // --- Final Escape & Export ---
+    function autofillRecoveredCode() {
+      const fb = document.getElementById(`feedback-5`);
+      const allCleared = appState.locksCleared[1] && appState.locksCleared[2] && appState.locksCleared[3] && appState.locksCleared[4];
+      if (!allCleared) {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Locks Still Sealed:</strong> Clear all four locks first to recover every override digit.`;
+        }
+        return;
+      }
+      const input = document.getElementById(`override-code-input`);
+      if (input) {
+        input.value = `${LOCK_DIGITS[1]}${LOCK_DIGITS[2]}${LOCK_DIGITS[3]}${LOCK_DIGITS[4]}`;
+        appState.overrideInput = input.value;
+      }
+      if (fb) fb.className = `feedback-box`;
+      persistState();
+    }
+
+    function attemptEscape() {
+      syncInputsIntoState();
+      const fb = document.getElementById(`feedback-5`);
+      const allCleared = appState.locksCleared[1] && appState.locksCleared[2] && appState.locksCleared[3] && appState.locksCleared[4];
+      const expected = `${LOCK_DIGITS[1]}${LOCK_DIGITS[2]}${LOCK_DIGITS[3]}${LOCK_DIGITS[4]}`;
+
+      if (!allCleared) {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Override Blocked:</strong> Clear all four security locks before disengaging the containment seal.`;
+        }
+        return;
+      }
+
+      if (appState.overrideInput === expected) {
+        appState.escaped = true;
+        if (fb) {
+          fb.className = `feedback-box show success`;
+          fb.innerHTML = `<strong>Code Accepted (${expected}):</strong> Containment Vault 238 seal disengaged!`;
+        }
+        updateTelemetryUI();
+        persistState();
+      } else {
+        if (fb) {
+          fb.className = `feedback-box show error`;
+          fb.innerHTML = `<strong>Invalid Code:</strong> Check the four recovered digits in the telemetry bar above.`;
+        }
+      }
+    }
+
+    function exportStudySummary() {
+      const summary = [
+        `CONTAINMENT VAULT 238 — NUCLEAR DECAY ESCAPE ROOM STUDY SUMMARY`,
+        `==============================================================`,
+        ``,
+        `1. RADIOISOTOPE PROPERTIES`,
+        `- Isotopes: atoms of the same element with the same number of protons but different numbers of neutrons (and different mass numbers).`,
+        `- Radioisotope: any atom with an unstable nucleus due to an imbalanced proton-to-neutron ratio.`,
+        `- Unstable nuclei undergo spontaneous radioactive decay to become more stable.`,
+        ``,
+        `2. RADIATION TYPES & PENETRATION RANKING`,
+        `- Most to Least Penetrating: Gamma > Beta > Alpha`,
+        `- Alpha (4/2 He): +2 charge, 4 amu mass, stopped by paper/skin.`,
+        `- Beta (0/-1 e): -1 charge, ~0 amu mass, stopped by aluminum sheet.`,
+        `- Gamma (0/0 gamma): 0 charge, pure electromagnetic energy, stopped by thick lead/concrete.`,
+        ``,
+        `3. DECAY PROTOCOLS`,
+        `- True: All radioisotopes decay at different, characteristic constant rates (half-lives).`,
+        `- False: During radioactive decay, the element's identity DOES change whenever proton count (Z) changes (alpha or beta decay).`,
+        ``,
+        `4. BALANCED NUCLEAR DECAY EQUATIONS`,
+        `- 14/6 C  ->  14/7 N  +  0/-1 e   (Beta decay)`,
+        `- 238/92 U  ->  234/90 Th  +  4/2 He   (Alpha decay)`,
+        `- 32/15 P  ->  32/16 S  +  0/-1 e   (Beta decay)`,
+        `- 226/88 Ra  ->  222/86 Rn  +  4/2 He   (Alpha decay)`,
+        `- 137/55 Cs  ->  137/56 Ba  +  0/-1 e   (Beta decay)`,
+        ``,
+        `Checks Completed: ${appState.checksCount} | Hints Requested: ${appState.hintsUsed}`
+      ].join(`
+`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: summary,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `nuclear-decay-escape-summary.txt`
+        });
+        return;
+      }
+
+      const blob = new Blob([summary], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `nuclear-decay-escape-summary.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleResetLab(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset?`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i> Reset Lab`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i> Reset Lab`;
+
+      appState = {
+        activeChamber: 1,
+        locksCleared: { 1: false, 2: false, 3: false, 4: false },
+        escaped: false,
+        checksCount: 0,
+        hintsUsed: 0,
+        focusedSlot: 0,
+        lock1Slots: Array(8).fill(``),
+        lock2: { rank1: ``, rank2: ``, rank3: ``, sigA: ``, sigB: ``, sigC: `` },
+        lock3: {
+          p1: { tf: ``, reason: `` },
+          p2: { tf: ``, reason: `` },
+          p3: { tf: ``, reason: `` },
+          p4: { tf: ``, reason: `` }
+        },
+        lock4: {
+          eq1: { a: ``, z: ``, sym: `` },
+          eq2: { a: ``, z: ``, sym: `` },
+          eq3: { a: ``, z: ``, sym: `` },
+          eq4: { a: ``, z: ``, sym: `` },
+          eq5: { a: ``, z: ``, sym: `` }
+        },
+        overrideInput: ``
+      };
+
+      applyStateToDOM();
+      for (let i = 1; i <= 5; i++) {
+        const fb = document.getElementById(`feedback-${i}`);
+        if (fb) fb.className = `feedback-box`;
+      }
+      persistState();
+    }
+
+    function applyStateToDOM() {
+      renderLock1ProseAndBank();
+      renderLock3Protocols();
+      renderLock4Equations();
+
+      const r1 = document.getElementById(`rank-1`);
+      const r2 = document.getElementById(`rank-2`);
+      const r3 = document.getElementById(`rank-3`);
+      const sa = document.getElementById(`sig-a`);
+      const sb = document.getElementById(`sig-b`);
+      const sc = document.getElementById(`sig-c`);
+      if (r1) r1.value = appState.lock2.rank1 || ``;
+      if (r2) r2.value = appState.lock2.rank2 || ``;
+      if (r3) r3.value = appState.lock2.rank3 || ``;
+      if (sa) sa.value = appState.lock2.sigA || ``;
+      if (sb) sb.value = appState.lock2.sigB || ``;
+      if (sc) sc.value = appState.lock2.sigC || ``;
+
+      const ovEl = document.getElementById(`override-code-input`);
+      if (ovEl) ovEl.value = appState.overrideInput || ``;
+
+      selectChamber(appState.activeChamber || 1);
+      updateTelemetryUI();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function initApp() {
+      renderPeriodicMiniGrid();
+      updateNucleusInspector(8);
+      updateHalfLifeChart(4);
+
+      try {
+        const rawLocal = window.localStorage.getItem(STORAGE_KEY);
+        if (rawLocal) {
+          const parsedLocal = JSON.parse(rawLocal);
+          if (parsedLocal && typeof parsedLocal === `object`) {
+            appState = Object.assign({}, appState, parsedLocal);
+          }
+        }
+      } catch (err) {
+        // Ignore storage read errors
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+          }
+        } catch (err) {
+          // Proceed with current state
+        }
+      }
+
+      applyStateToDOM();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
